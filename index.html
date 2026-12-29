@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusVoice | College Complaint & Grievance Portal</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <style>
+    :root {
+      --bg-base: #0b1120;
+      --bg-surface: rgba(15, 23, 42, 0.78);
+      --bg-card: rgba(30, 41, 59, 0.58);
+      --border-glass: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(99, 102, 241, 0.42);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-indigo: #6366f1;
+      --accent-violet: #8b5cf6;
+      --status-submitted: #38bdf8;
+      --status-progress: #fbbf24;
+      --status-resolved: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.15), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.1), transparent 45%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Non-emergency notice bar */
+    .emergency-strip {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(99, 102, 241, 0.16));
+      border-bottom: 1px solid rgba(251, 191, 36, 0.28);
+      font-size: 0.82rem;
+      color: #fde68a;
+    }
+
+    /* Glassmorphism panels */
+    .glass-nav {
+      background: rgba(11, 17, 32, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .glass-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: 1rem;
+      box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.55);
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 0.9rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-glow);
+      box-shadow: 0 12px 26px -10px rgba(99, 102, 241, 0.25);
+    }
+
+    /* Brand logo mark */
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.45);
+    }
+
+    /* KPI Cards */
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 1rem;
+      padding: 1.15rem 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    /* Form controls */
+    .form-label {
+      color: #cbd5e1;
+      font-weight: 500;
+      font-size: 0.875rem;
+    }
+
+    .form-control,
+    .form-select {
+      background-color: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #f8fafc;
+      border-radius: 0.65rem;
+      padding: 0.62rem 0.85rem;
+      font-size: 0.92rem;
+    }
+
+    .form-control::placeholder {
+      color: #64748b;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      background-color: rgba(15, 23, 42, 0.95);
+      border-color: var(--accent-indigo);
+      color: #ffffff;
+      box-shadow: 0 0 0 0.22rem rgba(99, 102, 241, 0.25);
+    }
+
+    .form-select option {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    .btn-primary-gradient {
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      border-radius: 0.65rem;
+      padding: 0.68rem 1.25rem;
+      box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.6);
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary-gradient:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      color: #fff;
+    }
+
+    /* Monospace Ref ID */
+    .ref-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.45rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* Accessible Status Badges (Color + Icon + Text) */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-submitted {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .status-in-progress {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fde047;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+    }
+
+    .status-resolved {
+      background: rgba(52, 211, 153, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.38);
+    }
+
+    /* Filter Pills */
+    .filter-pill {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border-glass);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 0.42rem 0.95rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #fff;
+    }
+
+    .filter-pill.active {
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+
+    .category-tag {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 0.22rem 0.6rem;
+      border-radius: 0.45rem;
+    }
+
+    /* Custom Modal Styling */
+    .modal-content.glass-modal {
+      background: #0f172a;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #f8fafc;
+      border-radius: 1rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+    }
+
+    .invalid-feedback {
+      font-size: 0.8rem;
+      color: #fda4af;
+    }
+
+    .form-control.is-invalid,
+    .form-select.is-invalid {
+      border-color: #fb7185;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Subtle Non-Emergency Notice Strip -->
+  <div class="emergency-strip py-2 px-3 text-center">
+    <div class="container d-flex flex-wrap align-items-center justify-content-center gap-2">
+      <i class="bi bi-info-circle-fill text-warning"></i>
+      <span><strong>Non-Emergency Campus Portal:</strong> For urgent medical, fire, or campus security emergencies, please call Campus Security Control Room at <strong>+91-80-4909-2999</strong> immediately.</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <nav class="navbar navbar-expand-lg glass-nav sticky-top py-3">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-3 text-white text-decoration-none" href="#">
+        <span class="brand-badge">
+          <i class="bi bi-megaphone-fill fs-5 text-white"></i>
+        </span>
+        <div>
+          <span class="fw-bold fs-5 d-block lh-1">CampusVoice</span>
+          <small class="text-secondary" style="font-size: 0.74rem;">Student Grievance &amp; Helpdesk Portal</small>
+        </div>
+      </a>
+
+      <div class="d-flex align-items-center gap-2 ms-auto">
+        <span class="badge rounded-pill bg-dark border border-secondary text-light d-none d-sm-inline-flex align-items-center gap-1 px-3 py-2">
+          <i class="bi bi-hdd-stack text-info"></i> LocalStorage Synced
+        </span>
+        <button type="button" id="btnResetDemo" class="btn btn-outline-light btn-sm rounded-pill px-3 py-2 d-flex align-items-center gap-1">
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="container py-4 py-lg-5">
+
+    <!-- KPI Summary Row -->
+    <section aria-label="Complaint Statistics Overview" class="row g-3 mb-4">
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card h-100 d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-secondary small fw-medium mb-1">Total Complaints</div>
+            <div id="kpiTotal" class="fs-2 fw-bold text-white lh-1">0</div>
+          </div>
+          <div class="kpi-icon" style="background: rgba(99, 102, 241, 0.18); color: #a5b4fc;">
+            <i class="bi bi-inboxes-fill"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card h-100 d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-secondary small fw-medium mb-1">Submitted</div>
+            <div id="kpiSubmitted" class="fs-2 fw-bold lh-1" style="color: #7dd3fc;">0</div>
+          </div>
+          <div class="kpi-icon" style="background: rgba(56, 189, 248, 0.16); color: #38bdf8;">
+            <i class="bi bi-send-check-fill"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card h-100 d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-secondary small fw-medium mb-1">In Progress</div>
+            <div id="kpiProgress" class="fs-2 fw-bold lh-1" style="color: #fde047;">0</div>
+          </div>
+          <div class="kpi-icon" style="background: rgba(251, 191, 36, 0.16); color: #fbbf24;">
+            <i class="bi bi-tools"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-xl-3">
+        <div class="kpi-card h-100 d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-secondary small fw-medium mb-1">Resolved</div>
+            <div id="kpiResolved" class="fs-2 fw-bold lh-1" style="color: #6ee7b7;">0</div>
+          </div>
+          <div class="kpi-icon" style="background: rgba(52, 211, 153, 0.16); color: #34d399;">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Layout: Submission Form + Tracking Dashboard -->
+    <div class="row g-4 align-items-start">
+
+      <!-- Left Column: Lodge a Complaint Form -->
+      <div class="col-lg-5 col-xl-4">
+        <section class="glass-panel p-4" aria-labelledby="formHeading">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+              <h2 id="formHeading" class="h5 fw-bold mb-1 text-white">Lodge New Grievance</h2>
+              <p class="text-secondary small mb-0">Receive an instant tracking ID upon submission.</p>
+            </div>
+            <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25">Step 1</span>
+          </div>
+
+          <form id="complaintForm" novalidate>
+            <!-- Category -->
+            <div class="mb-3">
+              <label for="complaintCategory" class="form-label">Category <span class="text-danger">*</span></label>
+              <select id="complaintCategory" class="form-select" required>
+                <option value="">Select grievance category...</option>
+                <option value="Infrastructure & Maintenance">Infrastructure &amp; Maintenance</option>
+                <option value="IT & Wi-Fi">IT &amp; Wi-Fi</option>
+                <option value="Hostel & Mess">Hostel &amp; Mess</option>
+                <option value="Academics & Library">Academics &amp; Library</option>
+                <option value="Campus Hygiene & Sanitation">Campus Hygiene &amp; Sanitation</option>
+                <option value="Transport">Transport</option>
+                <option value="Other">Other</option>
+              </select>
+              <div class="invalid-feedback">Please select a valid complaint category.</div>
+            </div>
+
+            <!-- Complaint Title -->
+            <div class="mb-3">
+              <label for="complaintTitle" class="form-label">Complaint Title <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                id="complaintTitle"
+                class="form-control"
+                placeholder="e.g., Projector flickering in Room 304"
+                maxlength="90"
+                required
+              />
+              <div class="invalid-feedback">Please enter a concise title (minimum 5 characters).</div>
+            </div>
+
+            <!-- Campus Location -->
+            <div class="mb-3">
+              <label for="complaintLocation" class="form-label">Campus Location <span class="text-danger">*</span></label>
+              <input
+                type="text"
+                id="complaintLocation"
+                class="form-control"
+                list="campusLocations"
+                placeholder="e.g., Block A - 3rd Floor, Central Library"
+                required
+              />
+              <datalist id="campusLocations">
+                <option value="Block A - Lecture Hall 304"></option>
+                <option value="Block B - Computer Lab 2"></option>
+                <option value="Central Library - 2nd Floor"></option>
+                <option value="Boys Hostel 2 - Wing B"></option>
+                <option value="Girls Hostel 1 - Dining Mess"></option>
+                <option value="Main Campus Canteen"></option>
+                <option value="University Bus Bay - Route 7"></option>
+              </datalist>
+              <div class="invalid-feedback">Please specify the campus building, room, or area.</div>
+            </div>
+
+            <!-- Detailed Description -->
+            <div class="mb-3">
+              <label for="complaintDescription" class="form-label">Detailed Description <span class="text-danger">*</span></label>
+              <textarea
+                id="complaintDescription"
+                class="form-control"
+                rows="3"
+                placeholder="Describe the issue clearly, including duration or impact..."
+                maxlength="450"
+                required
+              ></textarea>
+              <div class="d-flex justify-content-between mt-1">
+                <div class="invalid-feedback mt-0">Description must be at least 15 characters long.</div>
+                <small id="charCounter" class="text-secondary ms-auto" style="font-size: 0.74rem;">0 / 450</small>
+              </div>
+            </div>
+
+            <!-- Optional Student Name / USN -->
+            <div class="mb-4">
+              <label for="studentIdentity" class="form-label">Student Name / USN <span class="text-secondary fw-normal">(Optional)</span></label>
+              <input
+                type="text"
+                id="studentIdentity"
+                class="form-control"
+                placeholder="e.g., Aarav Sharma (ENG24CS0042) or leave blank"
+              />
+              <div class="form-text text-secondary" style="font-size: 0.76rem;">
+                Leave blank to file anonymously. Use demo details only.
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary-gradient w-100 d-flex align-items-center justify-content-center gap-2">
+              <i class="bi bi-send-fill"></i>
+              <span>Submit Complaint</span>
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Right Column: Live Tracking Dashboard -->
+      <div class="col-lg-7 col-xl-8">
+        <section class="glass-panel p-4" aria-labelledby="boardHeading">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+              <h2 id="boardHeading" class="h5 fw-bold mb-1 text-white">Live Grievance Tracking Board</h2>
+              <p class="text-secondary small mb-0">Filter by status, category, or search by Reference ID.</p>
+            </div>
+            <span id="visibleCountBadge" class="badge rounded-pill bg-secondary bg-opacity-25 text-light px-3 py-2">
+              Showing 0 records
+            </span>
+          </div>
+
+          <!-- Search & Category Filter Controls -->
+          <div class="row g-2 mb-3">
+            <div class="col-md-7">
+              <div class="input-group">
+                <span class="input-group-text bg-dark border-secondary border-opacity-50 text-secondary">
+                  <i class="bi bi-search"></i>
+                </span>
+                <input
+                  type="search"
+                  id="searchInput"
+                  class="form-control border-start-0"
+                  placeholder="Search by Ref ID (CMP-2026-...), title, or location..."
+                  aria-label="Search complaints"
+                />
+              </div>
+            </div>
+            <div class="col-md-5">
+              <select id="filterCategory" class="form-select" aria-label="Filter by category">
+                <option value="All">All Categories</option>
+                <option value="Infrastructure & Maintenance">Infrastructure &amp; Maintenance</option>
+                <option value="IT & Wi-Fi">IT &amp; Wi-Fi</option>
+                <option value="Hostel & Mess">Hostel &amp; Mess</option>
+                <option value="Academics & Library">Academics &amp; Library</option>
+                <option value="Campus Hygiene & Sanitation">Campus Hygiene &amp; Sanitation</option>
+                <option value="Transport">Transport</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Status Filter Pills -->
+          <div class="d-flex flex-wrap align-items-center gap-2 pb-3 mb-3 border-bottom border-secondary border-opacity-25" role="group" aria-label="Filter by complaint status">
+            <button type="button" class="filter-pill active" data-status="All">
+              <i class="bi bi-grid-fill me-1"></i> All
+            </button>
+            <button type="button" class="filter-pill" data-status="Submitted">
+              <i class="bi bi-send-check me-1"></i> Submitted
+            </button>
+            <button type="button" class="filter-pill" data-status="In Progress">
+              <i class="bi bi-arrow-repeat me-1"></i> In Progress
+            </button>
+            <button type="button" class="filter-pill" data-status="Resolved">
+              <i class="bi bi-check2-circle me-1"></i> Resolved
+            </button>
+          </div>
+
+          <!-- Complaints Container -->
+          <div id="complaintsList" class="d-flex flex-column gap-3">
+            <!-- Rendered dynamically via JavaScript -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="emptyState" class="text-center py-5 d-none">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 64px; height: 64px; background: rgba(99, 102, 241, 0.14); color: #a5b4fc;">
+              <i class="bi bi-clipboard-x fs-2"></i>
+            </div>
+            <h3 class="h6 fw-bold text-white">No Matching Complaints Found</h3>
+            <p class="text-secondary small mx-auto mb-3" style="max-width: 360px;">
+              No grievance records match your active search query or status/category filters.
+            </p>
+            <button type="button" id="btnClearFilters" class="btn btn-sm btn-outline-info rounded-pill px-3">
+              Clear All Filters
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="container py-4 mt-3 border-top border-secondary border-opacity-25 text-center text-secondary small">
+    <p class="mb-1">
+      <strong>CampusVoice</strong> &bull; College Complaint &amp; Grievance Portal (FSD Mini Project &ndash; Problem 07)
+    </p>
+    <p class="mb-0" style="font-size: 0.78rem;">
+      Prototype uses fictional sample campus records stored locally in your browser via <code>localStorage</code>.
+    </p>
+  </footer>
+
+  <!-- Submission Confirmation Modal -->
+  <div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-modal p-2">
+        <div class="modal-header border-bottom border-secondary border-opacity-25">
+          <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="confirmationModalLabel">
+            <i class="bi bi-check-circle-fill text-success fs-4"></i>
+            <span>Complaint Registered Successfully</span>
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-secondary small mb-3">
+            Your non-emergency campus grievance has been logged. Save the unique reference number below to track resolution progress:
+          </p>
+          <div class="p-3 rounded-3 d-flex align-items-center justify-content-between mb-3" style="background: rgba(99, 102, 241, 0.14); border: 1px dashed rgba(129, 140, 248, 0.5);">
+            <div>
+              <div class="text-secondary" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;">Reference Number</div>
+              <div id="modalRefCode" class="fs-5 fw-bold text-white" style="font-family: 'JetBrains Mono', monospace;">CMP-2026-0000</div>
+            </div>
+            <button type="button" id="btnCopyRef" class="btn btn-sm btn-primary-gradient px-3">
+              <i class="bi bi-clipboard me-1"></i> Copy ID
+            </button>
+          </div>
+          <div id="copyFeedback" class="small text-success d-none mb-2">
+            <i class="bi bi-check2"></i> Reference ID copied to clipboard!
+          </div>
+          <div class="small text-secondary">
+            <strong>Title:</strong> <span id="modalComplaintTitle" class="text-light"></span><br />
+            <strong>Category:</strong> <span id="modalComplaintCategory" class="text-light"></span>
+          </div>
+        </div>
+        <div class="modal-footer border-top border-secondary border-opacity-25">
+          <button type="button" class="btn btn-outline-light rounded-pill px-4" data-bs-dismiss="modal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification for Status Updates & Reset -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="liveToast" class="toast align-items-center text-bg-dark border border-secondary" role="status" aria-live="polite" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body d-flex align-items-center gap-2" id="toastMessage">
+          Status updated.
+        </div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5.3 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'campusvoice_complaints_v1';
+
+      // Pre-populated realistic fictional campus complaints
+      const SAMPLE_COMPLAINTS = [
+        {
+          id: 'CMP-2026-4812',
+          category: 'IT & Wi-Fi',
+          title: 'Intermittent Wi-Fi dropouts in Central Library 2nd Floor',
+          location: 'Central Library - Reading Hall B',
+          description: 'EduRoam and Campus-Student Wi-Fi disconnect every 10 minutes near the east study carrels, disrupting online lab submissions.',
+          student: 'Rohan Kulkarni (ENG24CS0118)',
+          status: 'In Progress',
+          createdAt: '2026-11-23 10:15 AM'
+        },
+        {
+          id: 'CMP-2026-4809',
+          category: 'Infrastructure & Maintenance',
+          title: 'Overhead projector HDMI port damaged in Lecture Hall 304',
+          location: 'Block A - 3rd Floor, Room 304',
+          description: 'The wall-mounted HDMI input plate has loose pins causing green tint and signal loss during morning lectures.',
+          student: 'Ananya Nair (ENG24CS0029)',
+          status: 'Submitted',
+          createdAt: '2026-11-24 09:40 AM'
+        },
+        {
+          id: 'CMP-2026-4795',
+          category: 'Hostel & Mess',
+          title: 'Solar water heater pressure low in Boys Hostel 2',
+          location: 'Boys Hostel 2 - 3rd Floor Washrooms',
+          description: 'Hot water supply is unavailable between 7:00 AM and 8:30 AM on the north wing.',
+          student: 'Karthik Gowda (ENG24EC0064)',
+          status: 'Resolved',
+          createdAt: '2026-11-20 08:05 AM'
+        },
+        {
+          id: 'CMP-2026-4819',
+          category: 'Campus Hygiene & Sanitation',
+          title: 'Overflowing recycling bins outside Main Canteen',
+          location: 'Main Campus Canteen - Courtyard',
+          description: 'Dry waste bins near the juice counter require additional afternoon clearance during peak lunch hours.',
+          student: 'Anonymous',
+          status: 'Submitted',
+          createdAt: '2026-11-25 01:20 PM'
+        },
+        {
+          id: 'CMP-2026-4788',
+          category: 'Academics & Library',
+          title: 'Request for extra reference copies of Operating Systems textbook',
+          location: 'Central Library - Circulation Desk',
+          description: 'All 12 copies of Silberschatz Operating System Concepts are checked out ahead of internal assessments.',
+          student: 'Meera Krishnan (ENG24CS0087)',
+          status: 'In Progress',
+          createdAt: '2026-11-21 03:50 PM'
+        },
+        {
+          id: 'CMP-2026-4774',
+          category: 'Transport',
+          title: 'Shuttle Bus Route 7 evening departure delayed by 20 mins',
+          location: 'University Bus Bay - Gate 2',
+          description: 'The 5:15 PM shuttle toward Kanakapura Metro station has been departing late this week.',
+          student: 'Siddharth Rao (ENG24ME0041)',
+          status: 'Resolved',
+          createdAt: '2026-11-19 05:45 PM'
+        }
+      ];
+
+      // Application state
+      let complaints = [];
+      let activeStatusFilter = 'All';
+      let activeCategoryFilter = 'All';
+      let searchQuery = '';
+
+      // DOM References
+      const complaintForm = document.getElementById('complaintForm');
+      const categoryEl = document.getElementById('complaintCategory');
+      const titleEl = document.getElementById('complaintTitle');
+      const locationEl = document.getElementById('complaintLocation');
+      const descriptionEl = document.getElementById('complaintDescription');
+      const studentEl = document.getElementById('studentIdentity');
+      const charCounterEl = document.getElementById('charCounter');
+
+      const complaintsListEl = document.getElementById('complaintsList');
+      const emptyStateEl = document.getElementById('emptyState');
+      const visibleCountBadgeEl = document.getElementById('visibleCountBadge');
+
+      const kpiTotalEl = document.getElementById('kpiTotal');
+      const kpiSubmittedEl = document.getElementById('kpiSubmitted');
+      const kpiProgressEl = document.getElementById('kpiProgress');
+      const kpiResolvedEl = document.getElementById('kpiResolved');
+
+      const searchInputEl = document.getElementById('searchInput');
+      const filterCategoryEl = document.getElementById('filterCategory');
+      const filterPills = document.querySelectorAll('.filter-pill');
+      const btnResetDemo = document.getElementById('btnResetDemo');
+      const btnClearFilters = document.getElementById('btnClearFilters');
+
+      const confirmationModal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+      const toastEl = document.getElementById('liveToast');
+      const toastInstance = new bootstrap.Toast(toastEl, { delay: 2800 });
+
+      // Load data from localStorage or seed demo records
+      function loadComplaints() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            complaints = [...SAMPLE_COMPLAINTS];
+            saveComplaints();
+          } else {
+            const parsed = JSON.parse(raw);
+            complaints = Array.isArray(parsed) ? parsed : [...SAMPLE_COMPLAINTS];
+          }
+        } catch (err) {
+          console.error('Failed to read localStorage:', err);
+          complaints = [...SAMPLE_COMPLAINTS];
+        }
+      }
+
+      // Save current complaints state to localStorage
+      function saveComplaints() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(complaints));
+        } catch (err) {
+          console.error('Failed to save to localStorage:', err);
+        }
+      }
+
+      // Generate a unique reference number (e.g., CMP-2026-8394)
+      function generateReferenceNumber() {
+        const year = new Date().getFullYear();
+        let refId = '';
+        let attempts = 0;
+        do {
+          const randomDigits = Math.floor(1000 + Math.random() * 9000);
+          refId = `CMP-${year}-${randomDigits}`;
+          attempts++;
+        } while (complaints.some((c) => c.id === refId) && attempts < 50);
+        return refId;
+      }
+
+      // Format current date/time nicely
+      function formatTimestamp(dateObj) {
+        return dateObj.toLocaleString('en-IN', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        });
+      }
+
+      // Show toast notification
+      function notify(message, iconClass = 'bi-info-circle-fill text-info') {
+        document.getElementById('toastMessage').innerHTML = `<i class="bi ${iconClass}"></i> <span>${escapeHtml(message)}</span>`;
+        toastInstance.show();
+      }
+
+      // Escape HTML to prevent XSS
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // Update KPI Summary Counters
+      function updateKPIs() {
+        const total = complaints.length;
+        const submitted = complaints.filter((c) => c.status === 'Submitted').length;
+        const progress = complaints.filter((c) => c.status === 'In Progress').length;
+        const resolved = complaints.filter((c) => c.status === 'Resolved').length;
+
+        kpiTotalEl.textContent = total;
+        kpiSubmittedEl.textContent = submitted;
+        kpiProgressEl.textContent = progress;
+        kpiResolvedEl.textContent = resolved;
+      }
+
+      // Build accessible status badge HTML (Icon + Color + Text)
+      function getStatusBadgeHTML(status) {
+        if (status === 'Submitted') {
+          return `<span class="status-badge status-submitted"><i class="bi bi-send-check-fill" aria-hidden="true"></i> Submitted</span>`;
+        }
+        if (status === 'In Progress') {
+          return `<span class="status-badge status-in-progress"><i class="bi bi-hourglass-split" aria-hidden="true"></i> In Progress</span>`;
+        }
+        return `<span class="status-badge status-resolved"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Resolved</span>`;
+      }
+
+      // Render filtered complaints list
+      function renderComplaints() {
+        updateKPIs();
+
+        const query = searchQuery.trim().toLowerCase();
+        const filtered = complaints.filter((item) => {
+          const matchesStatus = activeStatusFilter === 'All' || item.status === activeStatusFilter;
+          const matchesCategory = activeCategoryFilter === 'All' || item.category === activeCategoryFilter;
+          const matchesSearch =
+            !query ||
+            item.id.toLowerCase().includes(query) ||
+            item.title.toLowerCase().includes(query) ||
+            item.location.toLowerCase().includes(query) ||
+            item.description.toLowerCase().includes(query);
+
+          return matchesStatus && matchesCategory && matchesSearch;
+        });
+
+        visibleCountBadgeEl.textContent = `Showing ${filtered.length} of ${complaints.length}`;
+
+        if (filtered.length === 0) {
+          complaintsListEl.innerHTML = '';
+          emptyStateEl.classList.remove('d-none');
+          return;
+        }
+
+        emptyStateEl.classList.add('d-none');
+
+        complaintsListEl.innerHTML = filtered
+          .map((item) => {
+            const nextActionBtn =
+              item.status === 'Submitted'
+                ? `<button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3" data-action="advance" data-id="${escapeHtml(item.id)}">
+                     <i class="bi bi-play-fill"></i> Start Progress
+                   </button>`
+                : item.status === 'In Progress'
+                ? `<button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" data-action="advance" data-id="${escapeHtml(item.id)}">
+                     <i class="bi bi-check2-all"></i> Mark Resolved
+                   </button>`
+                : `<button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-action="reopen" data-id="${escapeHtml(item.id)}">
+                     <i class="bi bi-arrow-counterclockwise"></i> Reopen
+                   </button>`;
+
+            return `
+              <article class="glass-card p-3 p-md-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="ref-pill" title="Unique Reference ID">
+                      <i class="bi bi-hash"></i>${escapeHtml(item.id)}
+                    </span>
+                    <span class="category-tag">
+                      <i class="bi bi-tag-fill me-1 text-info"></i>${escapeHtml(item.category)}
+                    </span>
+                  </div>
+                  ${getStatusBadgeHTML(item.status)}
+                </div>
+
+                <h3 class="h6 fw-bold text-white mb-1">${escapeHtml(item.title)}</h3>
+                <p class="text-secondary small mb-3">${escapeHtml(item.description)}</p>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-2 border-top border-secondary border-opacity-25">
+                  <div class="d-flex flex-wrap align-items-center gap-3 text-secondary" style="font-size: 0.8rem;">
+                    <span><i class="bi bi-geo-alt-fill text-danger me-1"></i>${escapeHtml(item.location)}</span>
+                    <span><i class="bi bi-person-badge text-primary me-1"></i>${escapeHtml(item.student || 'Anonymous')}</span>
+                    <span><i class="bi bi-clock me-1"></i>${escapeHtml(item.createdAt)}</span>
+                  </div>
+
+                  <div class="d-flex align-items-center gap-2 ms-auto">
+                    ${nextActionBtn}
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" title="Remove record" aria-label="Delete complaint ${escapeHtml(item.id)}" data-action="delete" data-id="${escapeHtml(item.id)}">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      // Validate individual form fields
+      function validateForm() {
+        let isValid = true;
+
+        if (!categoryEl.value.trim()) {
+          categoryEl.classList.add('is-invalid');
+          isValid = false;
+        } else {
+          categoryEl.classList.remove('is-invalid');
+        }
+
+        if (titleEl.value.trim().length < 5) {
+          titleEl.classList.add('is-invalid');
+          isValid = false;
+        } else {
+          titleEl.classList.remove('is-invalid');
+        }
+
+        if (locationEl.value.trim().length < 3) {
+          locationEl.classList.add('is-invalid');
+          isValid = false;
+        } else {
+          locationEl.classList.remove('is-invalid');
+        }
+
+        if (descriptionEl.value.trim().length < 15) {
+          descriptionEl.classList.add('is-invalid');
+          isValid = false;
+        } else {
+          descriptionEl.classList.remove('is-invalid');
+        }
+
+        return isValid;
+      }
+
+      // Event: Live character counter
+      descriptionEl.addEventListener('input', () => {
+        charCounterEl.textContent = `${descriptionEl.value.length} / 450`;
+        if (descriptionEl.value.trim().length >= 15) {
+          descriptionEl.classList.remove('is-invalid');
+        }
+      });
+
+      [categoryEl, titleEl, locationEl].forEach((input) => {
+        input.addEventListener('input', () => input.classList.remove('is-invalid'));
+      });
+
+      // Event: Submit Complaint Form
+      complaintForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!validateForm()) {
+          notify('Please fix the highlighted fields before submitting.', 'bi-exclamation-triangle-fill text-warning');
+          return;
+        }
+
+        const newComplaint = {
+          id: generateReferenceNumber(),
+          category: categoryEl.value.trim(),
+          title: titleEl.value.trim(),
+          location: locationEl.value.trim(),
+          description: descriptionEl.value.trim(),
+          student: studentEl.value.trim() || 'Anonymous',
+          status: 'Submitted',
+          createdAt: formatTimestamp(new Date())
+        };
+
+        complaints.unshift(newComplaint);
+        saveComplaints();
+
+        // Reset filters so user immediately sees their new complaint
+        activeStatusFilter = 'All';
+        activeCategoryFilter = 'All';
+        searchQuery = '';
+        searchInputEl.value = '';
+        filterCategoryEl.value = 'All';
+        filterPills.forEach((pill) => pill.classList.toggle('active', pill.dataset.status === 'All'));
+
+        renderComplaints();
+
+        // Populate and display confirmation modal
+        document.getElementById('modalRefCode').textContent = newComplaint.id;
+        document.getElementById('modalComplaintTitle').textContent = newComplaint.title;
+        document.getElementById('modalComplaintCategory').textContent = newComplaint.category;
+        document.getElementById('copyFeedback').classList.add('d-none');
+        confirmationModal.show();
+
+        complaintForm.reset();
+        charCounterEl.textContent = '0 / 450';
+      });
+
+      // Event: Copy Reference ID inside Modal (using execCommand fallback for iFrame safety)
+      document.getElementById('btnCopyRef').addEventListener('click', () => {
+        const refText = document.getElementById('modalRefCode').textContent;
+        const tempInput = document.createElement('input');
+        tempInput.value = refText;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand('copy');
+          document.getElementById('copyFeedback').classList.remove('d-none');
+        } catch (err) {
+          console.error('Copy failed', err);
+        }
+        document.body.removeChild(tempInput);
+      });
+
+      // Event: Delegate actions on complaint cards (Advance status, Reopen, Delete)
+      complaintsListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        const target = complaints.find((c) => c.id === id);
+        if (!target) return;
+
+        if (action === 'advance') {
+          if (target.status === 'Submitted') {
+            target.status = 'In Progress';
+            notify(`${id} moved to In Progress.`, 'bi-hourglass-split text-warning');
+          } else if (target.status === 'In Progress') {
+            target.status = 'Resolved';
+            notify(`${id} marked as Resolved!`, 'bi-check-circle-fill text-success');
+          }
+        } else if (action === 'reopen') {
+          target.status = 'Submitted';
+          notify(`${id} reopened as Submitted.`, 'bi-arrow-counterclockwise text-info');
+        } else if (action === 'delete') {
+          complaints = complaints.filter((c) => c.id !== id);
+          notify(`Removed complaint ${id}.`, 'bi-trash3-fill text-danger');
+        }
+
+        saveComplaints();
+        renderComplaints();
+      });
+
+      // Event: Status filter pills
+      filterPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          filterPills.forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeStatusFilter = pill.dataset.status;
+          renderComplaints();
+        });
+      });
+
+      // Event: Category dropdown filter
+      filterCategoryEl.addEventListener('change', () => {
+        activeCategoryFilter = filterCategoryEl.value;
+        renderComplaints();
+      });
+
+      // Event: Search bar input
+      searchInputEl.addEventListener('input', () => {
+        searchQuery = searchInputEl.value;
+        renderComplaints();
+      });
+
+      // Event: Clear filters button inside empty state
+      btnClearFilters.addEventListener('click', () => {
+        activeStatusFilter = 'All';
+        activeCategoryFilter = 'All';
+        searchQuery = '';
+        searchInputEl.value = '';
+        filterCategoryEl.value = 'All';
+        filterPills.forEach((pill) => pill.classList.toggle('active', pill.dataset.status === 'All'));
+        renderComplaints();
+      });
+
+      // Event: Reset Demo Data
+      btnResetDemo.addEventListener('click', () => {
+        complaints = [...SAMPLE_COMPLAINTS];
+        saveComplaints();
+        activeStatusFilter = 'All';
+        activeCategoryFilter = 'All';
+        searchQuery = '';
+        searchInputEl.value = '';
+        filterCategoryEl.value = 'All';
+        filterPills.forEach((pill) => pill.classList.toggle('active', pill.dataset.status === 'All'));
+        renderComplaints();
+        notify('Demo campus complaints restored.', 'bi-arrow-counterclockwise text-info');
+      });
+
+      // Initialize app on load
+      loadComplaints();
+      renderComplaints();
+    })();
+  </script>
+</body>
+</html>
